@@ -1,6 +1,8 @@
 export type RootStackParamList = {
   MainTabs: undefined;
   DestinationDetails: { id: string; name: string };
+  Login: undefined;        // Add this
+  Register: undefined; 
 };
 
 export type MainTabParamList = {

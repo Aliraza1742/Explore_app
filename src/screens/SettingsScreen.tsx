@@ -1,25 +1,84 @@
-import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
+import React, { useState, useContext } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
   Switch,
   SafeAreaView,
-  Alert 
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import Feather from 'react-native-vector-icons/Feather';
+  Alert,
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import Feather from "react-native-vector-icons/Feather";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthContext } from "../context/AuthContext";
 
-export default function SettingsScreen() {
+export default function SettingsScreen({ navigation }: any) {
   const [pushNotifications, setPushNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [locationServices, setLocationServices] = useState(true);
   const [biometricAuth, setBiometricAuth] = useState(false);
 
+  // Get auth context values
+  const { logout, setUser, user } = useContext(AuthContext);
+
+  // Logout function
+  const handleLogout = () => {
+    Alert.alert("Logout Confirmation", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          Alert.alert("Success", "You have been logged out!");
+          navigation.replace("Login"); // Go back to login screen
+        },
+      },
+    ]);
+  };
+
+  // Delete Account Function
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Delete Account",
+      "Are you sure you want to delete your account? This action cannot be undone!",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              // Remove user data from AsyncStorage
+              await AsyncStorage.removeItem("user");
+
+              // Reset auth state
+              setUser(null);
+
+              // Redirect to Register screen
+              navigation.replace("Register");
+
+              // Show success message
+              Alert.alert(
+                "Account Deleted",
+                "Your account has been permanently deleted."
+              );
+            } catch (error) {
+              console.error("Error deleting account:", error);
+              Alert.alert(
+                "Error",
+                "Something went wrong while deleting your account. Please try again."
+              );
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const handleAbout = () => {
     Alert.alert(
@@ -29,13 +88,13 @@ export default function SettingsScreen() {
     );
   };
 
-  const SettingItem = ({ 
-    icon, 
-    title, 
-    subtitle, 
-    onPress, 
+  const SettingItem = ({
+    icon,
+    title,
+    subtitle,
+    onPress,
     showArrow = true,
-    rightComponent 
+    rightComponent,
   }: {
     icon: React.ReactNode;
     title: string;
@@ -44,11 +103,13 @@ export default function SettingsScreen() {
     showArrow?: boolean;
     rightComponent?: React.ReactNode;
   }) => (
-    <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={styles.settingItem}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
       <View style={styles.settingLeft}>
-        <View style={styles.iconContainer}>
-          {icon}
-        </View>
+        <View style={styles.iconContainer}>{icon}</View>
         <View style={styles.textContainer}>
           <Text style={styles.settingTitle}>{title}</Text>
           {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
@@ -56,7 +117,9 @@ export default function SettingsScreen() {
       </View>
       <View style={styles.settingRight}>
         {rightComponent}
-        {showArrow && !rightComponent && <Icon name="chevron-right" size={24} color="#adb5bd" />}
+        {showArrow && !rightComponent && (
+          <Icon name="chevron-right" size={24} color="#adb5bd" />
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -70,17 +133,23 @@ export default function SettingsScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerSubtitle}>Customize your travel experience</Text>
+          <Text style={styles.headerSubtitle}>
+            Customize your travel experience
+          </Text>
         </View>
 
         {/* Profile Section */}
         <View style={styles.profileSection}>
           <View style={styles.profileImage}>
-            <Text style={styles.profileInitial}>AR</Text>
+            <Text style={styles.profileInitial}>
+              {user?.name?.charAt(0) || "U"}
+            </Text>
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>Ali Raza</Text>
-            <Text style={styles.profileEmail}>demo123@example.com</Text>
+            <Text style={styles.profileName}>{user?.name || "Guest"}</Text>
+            <Text style={styles.profileEmail}>
+              {user?.email || "Not logged in"}
+            </Text>
           </View>
           <TouchableOpacity style={styles.editProfileButton}>
             <Text style={styles.editProfileText}>Edit</Text>
@@ -99,8 +168,8 @@ export default function SettingsScreen() {
               <Switch
                 value={pushNotifications}
                 onValueChange={setPushNotifications}
-                trackColor={{ false: '#e9ecef', true: '#007bff' }}
-                thumbColor={pushNotifications ? '#ffffff' : '#ffffff'}
+                trackColor={{ false: "#e9ecef", true: "#007bff" }}
+                thumbColor={pushNotifications ? "#ffffff" : "#ffffff"}
               />
             }
           />
@@ -113,8 +182,8 @@ export default function SettingsScreen() {
               <Switch
                 value={emailNotifications}
                 onValueChange={setEmailNotifications}
-                trackColor={{ false: '#e9ecef', true: '#007bff' }}
-                thumbColor={emailNotifications ? '#ffffff' : '#ffffff'}
+                trackColor={{ false: "#e9ecef", true: "#007bff" }}
+                thumbColor={emailNotifications ? "#ffffff" : "#ffffff"}
               />
             }
           />
@@ -126,14 +195,16 @@ export default function SettingsScreen() {
           <SettingItem
             icon={<Feather name="moon" size={20} color="#007bff" />}
             title="Dark Mode"
-            subtitle={isDarkTheme ? "Dark theme enabled" : "Light theme enabled"}
+            subtitle={
+              isDarkTheme ? "Dark theme enabled" : "Light theme enabled"
+            }
             showArrow={false}
             rightComponent={
               <Switch
                 value={isDarkTheme}
                 onValueChange={setIsDarkTheme}
-                trackColor={{ false: '#e9ecef', true: '#007bff' }}
-                thumbColor={isDarkTheme ? '#ffffff' : '#ffffff'}
+                trackColor={{ false: "#e9ecef", true: "#007bff" }}
+                thumbColor={isDarkTheme ? "#ffffff" : "#ffffff"}
               />
             }
           />
@@ -146,8 +217,8 @@ export default function SettingsScreen() {
               <Switch
                 value={locationServices}
                 onValueChange={setLocationServices}
-                trackColor={{ false: '#e9ecef', true: '#007bff' }}
-                thumbColor={locationServices ? '#ffffff' : '#ffffff'}
+                trackColor={{ false: "#e9ecef", true: "#007bff" }}
+                thumbColor={locationServices ? "#ffffff" : "#ffffff"}
               />
             }
           />
@@ -160,8 +231,8 @@ export default function SettingsScreen() {
               <Switch
                 value={biometricAuth}
                 onValueChange={setBiometricAuth}
-                trackColor={{ false: '#e9ecef', true: '#007bff' }}
-                thumbColor={biometricAuth ? '#ffffff' : '#ffffff'}
+                trackColor={{ false: "#e9ecef", true: "#007bff" }}
+                thumbColor={biometricAuth ? "#ffffff" : "#ffffff"}
               />
             }
           />
@@ -222,12 +293,28 @@ export default function SettingsScreen() {
         {/* Danger Zone */}
         <SectionHeader title="Account Actions" />
         <View style={styles.section}>
-          <TouchableOpacity style={styles.dangerItem} >
-            <Icon name="logout" size={20} color="#fd7e14" style={styles.dangerIcon} />
+          {/* Logout Button */}
+          <TouchableOpacity style={styles.dangerItem} onPress={handleLogout}>
+            <Icon
+              name="logout"
+              size={20}
+              color="#fd7e14"
+              style={styles.dangerIcon}
+            />
             <Text style={styles.dangerText}>Logout</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.dangerItem} >
-            <Icon name="delete" size={20} color="#dc3545" style={styles.dangerIcon} />
+
+          {/* Delete Account Button */}
+          <TouchableOpacity
+            style={styles.dangerItem}
+            onPress={handleDeleteAccount}
+          >
+            <Icon
+              name="delete"
+              size={20}
+              color="#dc3545"
+              style={styles.dangerIcon}
+            />
             <Text style={styles.dangerTextDelete}>Delete Account</Text>
           </TouchableOpacity>
         </View>
@@ -239,155 +326,99 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8f9fa',
-  },
+  container: { flex: 1, backgroundColor: "#f8f9fa" },
   header: {
     paddingHorizontal: 20,
     paddingVertical: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: "#ffffff",
     borderBottomWidth: 1,
-    borderBottomColor: '#e9ecef',
+    borderBottomColor: "#e9ecef",
   },
-  headerTitle: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 4,
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    color: '#6c757d',
-  },
+  headerSubtitle: { fontSize: 16, color: "#6c757d" },
   profileSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
     padding: 20,
     marginBottom: 24,
     borderBottomWidth: 1,
-    borderBottomColor: '#e9ecef',
+    borderBottomColor: "#e9ecef",
   },
   profileImage: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#007bff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#007bff",
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 16,
   },
-  profileInitial: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#ffffff',
-  },
-  profileInfo: {
-    flex: 1,
-  },
-  profileName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 2,
-  },
-  profileEmail: {
-    fontSize: 14,
-    color: '#6c757d',
-  },
+  profileInitial: { fontSize: 24, fontWeight: "bold", color: "#ffffff" },
+  profileInfo: { flex: 1 },
+  profileName: { fontSize: 20, fontWeight: "bold", color: "#2c3e50" },
+  profileEmail: { fontSize: 14, color: "#6c757d" },
   editProfileButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#f8f9fa",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#dee2e6',
+    borderColor: "#dee2e6",
   },
-  editProfileText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#007bff',
-  },
+  editProfileText: { fontSize: 14, fontWeight: "600", color: "#007bff" },
   sectionHeader: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#6c757d',
-    textTransform: 'uppercase',
+    fontWeight: "600",
+    color: "#6c757d",
+    textTransform: "uppercase",
     marginHorizontal: 20,
     marginBottom: 8,
     marginTop: 24,
   },
   section: {
-    backgroundColor: '#ffffff',
+    backgroundColor: "#ffffff",
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#e9ecef',
+    borderColor: "#e9ecef",
   },
   settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f8f9fa',
+    borderBottomColor: "#f8f9fa",
   },
-  settingLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
+  settingLeft: { flexDirection: "row", alignItems: "center", flex: 1 },
   iconContainer: {
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#f8f9fa',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#f8f9fa",
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 12,
   },
-  textContainer: {
-    flex: 1,
-  },
+  textContainer: { flex: 1 },
   settingTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#2c3e50',
+    fontWeight: "600",
+    color: "#2c3e50",
     marginBottom: 2,
   },
-  settingSubtitle: {
-    fontSize: 13,
-    color: '#6c757d',
-  },
-  settingRight: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  settingSubtitle: { fontSize: 13, color: "#6c757d" },
+  settingRight: { alignItems: "center", justifyContent: "center" },
   dangerItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f8f9fa',
+    borderBottomColor: "#f8f9fa",
   },
-  dangerIcon: {
-    marginRight: 12,
-    width: 36,
-    textAlign: 'center',
-  },
-  dangerText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fd7e14',
-  },
-  dangerTextDelete: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#dc3545',
-  },
-  bottomSpacing: {
-    height: 40,
-  },
+  dangerIcon: { marginRight: 12, width: 36, textAlign: "center" },
+  dangerText: { fontSize: 16, fontWeight: "600", color: "#fd7e14" },
+  dangerTextDelete: { fontSize: 16, fontWeight: "600", color: "#dc3545" },
+  bottomSpacing: { height: 40 },
 });

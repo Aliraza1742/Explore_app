@@ -5,7 +5,7 @@ import theme from '../theme/theme';
 import ProfileScreen from '../screens/ProfileScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import SettingsScreen from '../screens/SettingsScreen';
-import CustomDrawerContent from '../components/CustomDrawer';
+import CustomDrawerContent from '../components/CustomDrawer'; // ✅ Make sure the name matches your file
 import { DrawerParamList } from '../types/navigation';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -28,17 +28,26 @@ function ProfileDrawerNavigator() {
       <Drawer.Screen 
         name="Profile" 
         component={ProfileScreen}
-        options={{ title: 'My Profile', drawerIcon: ({ color, size }) => <Icon name="person" size={size} color={color} /> }}
+        options={{ 
+          title: 'My Profile', 
+          drawerIcon: ({ color, size }) => <Icon name="person" size={size} color={color} /> 
+        }}
       />
       <Drawer.Screen 
         name="Favorites" 
         component={FavoritesScreen}
-        options={{ title: 'My Favorites', drawerIcon: ({ color, size }) => <Icon name="favorite" size={size} color={color} /> }}
+        options={{ 
+          title: 'My Favorites', 
+          drawerIcon: ({ color, size }) => <Icon name="favorite" size={size} color={color} /> 
+        }}
       />
       <Drawer.Screen 
         name="Settings" 
         component={SettingsScreen}
-        options={{ title: 'Settings', drawerIcon: ({ color, size }) => <Icon name="settings" size={size} color={color} /> }}
+        options={{ 
+          title: 'Settings', 
+          drawerIcon: ({ color, size }) => <Icon name="settings" size={size} color={color} /> 
+        }}
       />
     </Drawer.Navigator>
   );
